@@ -28,8 +28,6 @@ func _ready() -> void:
     # be called sometime later to let us know if it's supported or not.
     webxr_interface.is_session_supported("immersive-vr")
 
-  $XROrigin3D/LeftController.button_pressed.connect(self._on_left_controller_button_pressed)
-  $XROrigin3D/LeftController.button_released.connect(self._on_left_controller_button_released)
 
 func _webxr_session_supported(session_mode: String, supported: bool) -> void:
   if session_mode == 'immersive-vr':
@@ -79,17 +77,6 @@ func _webxr_session_ended() -> void:
 
 func _webxr_session_failed(message: String) -> void:
   OS.alert("Failed to initialize: " + message)
-
-func _on_left_controller_button_pressed(button: String) -> void:
-  print ("Button pressed: " + button)
-
-func _on_left_controller_button_released(button: String) -> void:
-  print ("Button release: " + button)
-
-func _process(_delta: float) -> void:
-  var thumbstick_vector: Vector2 = $XROrigin3D/LeftController.get_vector2("thumbstick")
-  if thumbstick_vector != Vector2.ZERO:
-    print ("Left thumbstick position: " + str(thumbstick_vector))
 
 func _webxr_on_select(input_source_id: int) -> void:
   print("Select: " + str(input_source_id))

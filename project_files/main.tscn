@@ -1,35 +1,259 @@
-[gd_scene load_steps=4 format=3 uid="uid://dfx0glpq2ycs7"]
+[gd_scene load_steps=30 format=3 uid="uid://dfx0glpq2ycs7"]
 
-[ext_resource type="Script" path="res://node_3d.gd" id="1_a202f"]
+[ext_resource type="Script" path="res://node_3d.gd" id="1_main"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_edqvp"]
-size = Vector3(0.1, 0.1, 0.1)
+[ext_resource type="Script" path="res://player.gd" id="2_player"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_4p2t6"]
+[ext_resource type="Shader" path="res://floor_grid.gdshader" id="3_grid"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.32, 0.52, 0.85, 1)
+sky_horizon_color = Color(0.72, 0.8, 0.9, 1)
+ground_bottom_color = Color(0.2, 0.22, 0.25, 1)
+ground_horizon_color = Color(0.72, 0.8, 0.9, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_energy = 0.45
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.72, 0.8, 0.9, 1)
+fog_density = 0.004
+
+[sub_resource type="ShaderMaterial" id="FloorMat"]
+render_priority = 0
+shader = ExtResource("3_grid")
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMat")
+size = Vector3(20, 0.5, 20)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(20, 0.5, 20)
+
+[sub_resource type="StandardMaterial3D" id="Mat_crate"]
+albedo_color = Color(0.55, 0.36, 0.2, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_column"]
+albedo_color = Color(0.85, 0.85, 0.82, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_step"]
+albedo_color = Color(0.25, 0.5, 0.85, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.9, 0.5, 0.2, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="Mesh_0_5x0_5x0_5"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_0_5x0_5x0_5"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_0_6x3x0_6"]
+size = Vector3(0.6, 3, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_0_6x3x0_6"]
+size = Vector3(0.6, 3, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_1x1x1"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_1x1x1"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_1x2x4"]
+size = Vector3(1, 2, 4)
+
+[sub_resource type="BoxShape3D" id="Shape_1x2x4"]
+size = Vector3(1, 2, 4)
+
+[sub_resource type="BoxMesh" id="Mesh_2x0_4x2"]
+size = Vector3(2, 0.4, 2)
+
+[sub_resource type="BoxShape3D" id="Shape_2x0_4x2"]
+size = Vector3(2, 0.4, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_2x0_8x2"]
+size = Vector3(2, 0.8, 2)
+
+[sub_resource type="BoxShape3D" id="Shape_2x0_8x2"]
+size = Vector3(2, 0.8, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_2x1_2x2"]
+size = Vector3(2, 1.2, 2)
+
+[sub_resource type="BoxShape3D" id="Shape_2x1_2x2"]
+size = Vector3(2, 1.2, 2)
+
+[sub_resource type="CapsuleShape3D" id="PlayerShape"]
+radius = 0.25
+height = 1.5
+
+[sub_resource type="BoxMesh" id="HandMesh"]
 size = Vector3(0.1, 0.1, 0.1)
 
 [node name="Node3D" type="Node3D"]
-script = ExtResource("1_a202f")
+script = ExtResource("1_main")
 
-[node name="XROrigin3D" type="XROrigin3D" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
 
-[node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D"]
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, 0, -0.573576, -0.469846, 0.573576, -0.67101, 0.32899, 0.819152, 0.469846, 0, 10, 0)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_max_distance = 30.0
 
-[node name="LeftController" type="XRController3D" parent="XROrigin3D"]
+[node name="Level" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Level/Floor"]
+shape = SubResource("FloorShape")
+
+[node name="CrateSmall" type="StaticBody3D" parent="Level"]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 2, 0.25, -2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/CrateSmall"]
+mesh = SubResource("Mesh_0_5x0_5x0_5")
+surface_material_override/0 = SubResource("Mat_crate")
+
+[node name="Collision" type="CollisionShape3D" parent="Level/CrateSmall"]
+shape = SubResource("Shape_0_5x0_5x0_5")
+
+[node name="CrateBig" type="StaticBody3D" parent="Level"]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -2, 0.5, -3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/CrateBig"]
+mesh = SubResource("Mesh_1x1x1")
+surface_material_override/0 = SubResource("Mat_crate")
+
+[node name="Collision" type="CollisionShape3D" parent="Level/CrateBig"]
+shape = SubResource("Shape_1x1x1")
+
+[node name="CrateTop" type="StaticBody3D" parent="Level"]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -2, 1.25, -3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/CrateTop"]
+mesh = SubResource("Mesh_0_5x0_5x0_5")
+surface_material_override/0 = SubResource("Mat_crate")
+
+[node name="Collision" type="CollisionShape3D" parent="Level/CrateTop"]
+shape = SubResource("Shape_0_5x0_5x0_5")
+
+[node name="ColumnL" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.5, -6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/ColumnL"]
+mesh = SubResource("Mesh_0_6x3x0_6")
+surface_material_override/0 = SubResource("Mat_column")
+
+[node name="Collision" type="CollisionShape3D" parent="Level/ColumnL"]
+shape = SubResource("Shape_0_6x3x0_6")
+
+[node name="ColumnR" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.5, -6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/ColumnR"]
+mesh = SubResource("Mesh_0_6x3x0_6")
+surface_material_override/0 = SubResource("Mat_column")
+
+[node name="Collision" type="CollisionShape3D" parent="Level/ColumnR"]
+shape = SubResource("Shape_0_6x3x0_6")
+
+[node name="Step1" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Step1"]
+mesh = SubResource("Mesh_2x0_4x2")
+surface_material_override/0 = SubResource("Mat_step")
+
+[node name="Collision" type="CollisionShape3D" parent="Level/Step1"]
+shape = SubResource("Shape_2x0_4x2")
+
+[node name="Step2" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -7)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Step2"]
+mesh = SubResource("Mesh_2x0_8x2")
+surface_material_override/0 = SubResource("Mat_step")
+
+[node name="Collision" type="CollisionShape3D" parent="Level/Step2"]
+shape = SubResource("Shape_2x0_8x2")
+
+[node name="Step3" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -9)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Step3"]
+mesh = SubResource("Mesh_2x1_2x2")
+surface_material_override/0 = SubResource("Mat_step")
+
+[node name="Collision" type="CollisionShape3D" parent="Level/Step3"]
+shape = SubResource("Shape_2x1_2x2")
+
+[node name="Wall" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1, 1)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Wall"]
+mesh = SubResource("Mesh_1x2x4")
+surface_material_override/0 = SubResource("Mat_wall")
+
+[node name="Collision" type="CollisionShape3D" parent="Level/Wall"]
+shape = SubResource("Shape_1x2x4")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+script = ExtResource("2_player")
+
+[node name="Collision" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("PlayerShape")
+
+[node name="XROrigin3D" type="XROrigin3D" parent="Player"]
+
+[node name="XRCamera3D" type="XRCamera3D" parent="Player/XROrigin3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="LeftController" type="XRController3D" parent="Player/XROrigin3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.2, -0.4)
 tracker = &"left_hand"
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="XROrigin3D/LeftController"]
-mesh = SubResource("BoxMesh_edqvp")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Player/XROrigin3D/LeftController"]
+mesh = SubResource("HandMesh")
 
-[node name="RightController" type="XRController3D" parent="XROrigin3D"]
+[node name="RightController" type="XRController3D" parent="Player/XROrigin3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.2, -0.4)
 tracker = &"right_hand"
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="XROrigin3D/RightController"]
-mesh = SubResource("BoxMesh_4p2t6")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Player/XROrigin3D/RightController"]
+mesh = SubResource("HandMesh")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 
 [node name="Button" type="Button" parent="CanvasLayer"]
-offset_right = 8.0
-offset_bottom = 8.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -30.0
+offset_right = 100.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 24
 text = "Enter VR"
