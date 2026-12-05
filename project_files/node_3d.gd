@@ -50,7 +50,7 @@ func _on_button_pressed() -> void:
   # In order to use 'local-floor' or 'bounded-floor' we must also
   # mark the features as required or optional.
   webxr_interface.required_features = 'local-floor'
-  webxr_interface.optional_features = 'bounded-floor'
+  webxr_interface.optional_features = 'bounded-floor, layers'
 
   # This will return false if we're unable to even request the session,
   # however, it can still fail asynchronously later in the process, so we
